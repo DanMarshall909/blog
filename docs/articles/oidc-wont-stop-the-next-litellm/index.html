@@ -28,10 +28,10 @@
 <hr>
 <h2 id="the-problem-with-long-lived-ci-secrets">The Problem With Long-Lived CI Secrets</h2>
 <p>The traditional deployment model looks something like this:</p>
-<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart LR</span></span>
-<span class="line"><span style="color:#E1E4E8">    GHA["GitHub Actions"] --&gt;|"AZURE_CLIENT_SECRET&lt;br/&gt;AWS_SECRET_ACCESS_KEY&lt;br/&gt;REGISTRY_PASSWORD"| Target["Cloud / registry / deployment target"]</span></span>
-<span class="line"><span style="color:#E1E4E8">    Attacker["Compromised dependency"] -.-&gt;|"Steals reusable credentials"| GHA</span></span>
-<span class="line"><span style="color:#E1E4E8">    Attacker -.-&gt;|"Credentials remain useful later"| Target</span></span></code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#F97583">flowchart</span><span style="color:#B392F0"> LR</span></span>
+<span class="line"><span style="color:#FFAB70">    GHA</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"GitHub Actions"</span><span style="color:#F97583">]</span><span style="color:#F97583"> --&gt;|</span><span style="color:#9ECBFF">"AZURE_CLIENT_SECRET&lt;br/&gt;AWS_SECRET_ACCESS_KEY&lt;br/&gt;REGISTRY_PASSWORD"</span><span style="color:#F97583">|</span><span style="color:#FFAB70"> Target</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"Cloud / registry / deployment target"</span><span style="color:#F97583">]</span></span>
+<span class="line"><span style="color:#FFAB70">    Attacker</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"Compromised dependency"</span><span style="color:#F97583">]</span><span style="color:#F97583"> -.-&gt;|</span><span style="color:#9ECBFF">"Steals reusable credentials"</span><span style="color:#F97583">|</span><span style="color:#FFAB70"> GHA</span></span>
+<span class="line"><span style="color:#FFAB70">    Attacker </span><span style="color:#F97583">-.-&gt;|</span><span style="color:#9ECBFF">"Credentials remain useful later"</span><span style="color:#F97583">|</span><span style="color:#FFAB70"> Target</span></span></code></pre>
 <p>The credentials are created ahead of time, stored as GitHub secrets and injected into the job when required.</p>
 <p>This works, but it creates a valuable object for malware to steal.</p>
 <p>If a dependency executes:</p>
@@ -45,11 +45,11 @@
 <p>With OIDC, the workflow proves its identity to the cloud provider and exchanges that identity for a short-lived access token.</p>
 <p>GitHub describes the model as replacing long-lived cloud secrets with tokens that are issued for a job and then expire automatically. See the <a href="https://docs.github.com/en/actions/concepts/security/openid-connect">GitHub Actions OIDC documentation</a>.</p>
 <p>Conceptually:</p>
-<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart LR</span></span>
-<span class="line"><span style="color:#E1E4E8">    GHA["GitHub Actions"] --&gt;|"Signed OIDC identity"| IdP["Cloud identity provider"]</span></span>
-<span class="line"><span style="color:#E1E4E8">    IdP --&gt;|"Short-lived access token"| Target["Deployment target"]</span></span>
-<span class="line"><span style="color:#E1E4E8">    Attacker["Compromised dependency"] -.-&gt;|"Can abuse current job"| GHA</span></span>
-<span class="line"><span style="color:#E1E4E8">    Expiry["Token expires"] -.-&gt; Target</span></span></code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#F97583">flowchart</span><span style="color:#B392F0"> LR</span></span>
+<span class="line"><span style="color:#FFAB70">    GHA</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"GitHub Actions"</span><span style="color:#F97583">]</span><span style="color:#F97583"> --&gt;|</span><span style="color:#9ECBFF">"Signed OIDC identity"</span><span style="color:#F97583">|</span><span style="color:#FFAB70"> IdP</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"Cloud identity provider"</span><span style="color:#F97583">]</span></span>
+<span class="line"><span style="color:#FFAB70">    IdP </span><span style="color:#F97583">--&gt;|</span><span style="color:#9ECBFF">"Short-lived access token"</span><span style="color:#F97583">|</span><span style="color:#FFAB70"> Target</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"Deployment target"</span><span style="color:#F97583">]</span></span>
+<span class="line"><span style="color:#FFAB70">    Attacker</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"Compromised dependency"</span><span style="color:#F97583">]</span><span style="color:#F97583"> -.-&gt;|</span><span style="color:#9ECBFF">"Can abuse current job"</span><span style="color:#F97583">|</span><span style="color:#FFAB70"> GHA</span></span>
+<span class="line"><span style="color:#FFAB70">    Expiry</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"Token expires"</span><span style="color:#F97583">]</span><span style="color:#F97583"> -.-&gt;</span><span style="color:#FFAB70"> Target</span></span></code></pre>
 <p>There is no reusable Azure client secret or AWS access key sitting in the repository secrets waiting to be copied.</p>
 <p>For Azure, for example, GitHub Actions can authenticate through a federated identity credential associated with a Microsoft Entra application or managed identity. Microsoft documents this pattern for <a href="https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure-openid-connect"><code>azure/login</code></a>.</p>
 <p>A simplified workflow might look like this:</p>
@@ -194,23 +194,23 @@
 <p>A better architecture separates those responsibilities and passes immutable artifacts between them.</p>
 <p>The build job should not need production credentials at all.</p>
 <p>The production deployment job should ideally consume an already-built artifact and contain as little arbitrary third-party execution as possible.</p>
-<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart LR</span></span>
-<span class="line"><span style="color:#E1E4E8">    Source["Source"] --&gt; Build["Build"]</span></span>
-<span class="line"><span style="color:#E1E4E8">    Build --&gt; Test["Test"]</span></span>
-<span class="line"><span style="color:#E1E4E8">    Test --&gt; Artifact["Immutable artifact"]</span></span>
-<span class="line"><span style="color:#E1E4E8">    Artifact --&gt; Deploy["Production deploy"]</span></span>
-<span class="line"><span style="color:#E1E4E8">    OIDC["OIDC"] --&gt; Deploy</span></span>
-<span class="line"><span style="color:#E1E4E8">    Deploy --&gt; Production["Production"]</span></span>
-<span class="line"><span style="color:#E1E4E8">    Dependencies["Third-party dependencies"] --&gt; Build</span></span>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#F97583">flowchart</span><span style="color:#B392F0"> LR</span></span>
+<span class="line"><span style="color:#FFAB70">    Source</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"Source"</span><span style="color:#F97583">]</span><span style="color:#F97583"> --&gt;</span><span style="color:#FFAB70"> Build</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"Build"</span><span style="color:#F97583">]</span></span>
+<span class="line"><span style="color:#FFAB70">    Build </span><span style="color:#F97583">--&gt;</span><span style="color:#FFAB70"> Test</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"Test"</span><span style="color:#F97583">]</span></span>
+<span class="line"><span style="color:#FFAB70">    Test </span><span style="color:#F97583">--&gt;</span><span style="color:#FFAB70"> Artifact</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"Immutable artifact"</span><span style="color:#F97583">]</span></span>
+<span class="line"><span style="color:#FFAB70">    Artifact </span><span style="color:#F97583">--&gt;</span><span style="color:#FFAB70"> Deploy</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"Production deploy"</span><span style="color:#F97583">]</span></span>
+<span class="line"><span style="color:#FFAB70">    OIDC</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"OIDC"</span><span style="color:#F97583">]</span><span style="color:#F97583"> --&gt;</span><span style="color:#FFAB70"> Deploy</span></span>
+<span class="line"><span style="color:#FFAB70">    Deploy </span><span style="color:#F97583">--&gt;</span><span style="color:#FFAB70"> Production</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"Production"</span><span style="color:#F97583">]</span></span>
+<span class="line"><span style="color:#FFAB70">    Dependencies</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"Third-party dependencies"</span><span style="color:#F97583">]</span><span style="color:#F97583"> --&gt;</span><span style="color:#FFAB70"> Build</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#E1E4E8">    subgraph Untrusted["Build trust boundary"]</span></span>
-<span class="line"><span style="color:#E1E4E8">        Build</span></span>
-<span class="line"><span style="color:#E1E4E8">        Test</span></span>
-<span class="line"><span style="color:#E1E4E8">    end</span></span>
+<span class="line"><span style="color:#F97583">    subgraph</span><span style="color:#FFAB70"> Untrusted</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"Build trust boundary"</span><span style="color:#F97583">]</span></span>
+<span class="line"><span style="color:#FFAB70">        Build</span></span>
+<span class="line"><span style="color:#FFAB70">        Test</span></span>
+<span class="line"><span style="color:#F97583">    end</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#E1E4E8">    subgraph Privileged["Privileged trust boundary"]</span></span>
-<span class="line"><span style="color:#E1E4E8">        Deploy</span></span>
-<span class="line"><span style="color:#E1E4E8">    end</span></span></code></pre>
+<span class="line"><span style="color:#F97583">    subgraph</span><span style="color:#FFAB70"> Privileged</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">"Privileged trust boundary"</span><span style="color:#F97583">]</span></span>
+<span class="line"><span style="color:#FFAB70">        Deploy</span></span>
+<span class="line"><span style="color:#F97583">    end</span></span></code></pre>
 <p>That does not eliminate supply-chain attacks, but it dramatically reduces what a compromised build dependency can reach.</p>
 <hr>
 <h2 id="oidc-is-one-layer-of-the-supply-chain-defence">OIDC Is One Layer of the Supply-Chain Defence</h2>
