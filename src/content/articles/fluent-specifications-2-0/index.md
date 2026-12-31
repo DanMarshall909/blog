@@ -6,7 +6,7 @@ tags: ["C#", "dotnet", "specification-pattern", "ef-core", "open-source"]
 description: "Fluent Specifications 2.0 moves to .NET 11, ships repository and EF Core packages, guards global query filters and makes rule diagnostics serialisable."
 ---
 
-> **Update:** [Fluent Specifications 3.0](/articles/fluent-specifications-3-0/) has since been released. The samples below use the 2.0 syntax: in 3.0, `AndNot` is written `And.Not` and `Spec.Define` is `Spec.For`. Everything else in this article still applies.
+> **Update:** [Fluent Specifications 3.0](/articles/fluent-specifications-3-0/) has since been released. The samples and install commands on this page have been updated to 3.0, which writes negation as `And.Not`. Everything else in this article still applies.
 
 [Fluent Specifications](https://fluent-specifications.danmarshall.dev) 2.0.0 is on NuGet. It is my C# implementation of the Specification Pattern: business rules get a name, compose into readable domain language, explain themselves when they fail and reach the database without leaking `IQueryable` into application code.
 
@@ -60,7 +60,7 @@ In Fluent Specifications, a rule is a named value in a catalog:
 public static Spec<Order> CanShip =>
     Paid
         .And(HasDeliveryAddress)
-        .AndNot(Suspended)
+        .And.Not(Suspended)
         .Named(
             "order.can-ship",
             "Can ship",
@@ -71,7 +71,7 @@ A source generator turns the catalog into fluent connectors, so rules compose wi
 
 ```csharp
 public static Spec<Order> ReadyToShip() =>
-    CanShip.And.HighPriority.AndNot.Suspended;
+    CanShip.And.HighPriority.And.Not.Suspended;
 ```
 
 The same generator can describe a filtered, sorted, paged search from the entity itself:
@@ -105,12 +105,12 @@ The starter package, rule definitions, composition syntax, searches and the `IRe
 
 ## Four Packages, One Version
 
-In 1.x only the starter package was on NuGet. The repository contract and the EF Core adapter existed, but you had to build them from source. They are now published, all at 2.0.0:
+In 1.x only the starter package was on NuGet. The repository contract and the EF Core adapter existed, but you had to build them from source. They were first published at 2.0.0. To install the current release:
 
 ```bash
 dotnet add package DanMarshall.FluentSpecifications
-dotnet add package DanMarshall.FluentSpecifications.Repositories --version 2.0.0
-dotnet add package DanMarshall.FluentSpecifications.EntityFrameworkCore --version 2.0.0
+dotnet add package DanMarshall.FluentSpecifications.Repositories --version 3.0.0
+dotnet add package DanMarshall.FluentSpecifications.EntityFrameworkCore --version 3.0.0
 ```
 
 - **`DanMarshall.FluentSpecifications`** — the rule tree, evaluation, diagnostics and the source generator. It still has zero third-party package dependencies.
@@ -171,12 +171,12 @@ The short version: do not build rules from untrusted input. The guard protects y
 
 ## Negations Name What Matched
 
-In 1.x, a failed `AndNot` said only that some rule was expected not to match. That is not much use when you need to tell a user *why* their order was refused.
+In 1.x, a failed negation said only that some rule was expected not to match. That is not much use when you need to tell a user *why* their order was refused.
 
 In 2.0, the failure names the rule:
 
 ```csharp
-var rule = Paid.AndNot(Archived);
+var rule = Paid.And.Not(Archived);
 
 var result = rule.Check(new Order(Paid: true, Archived: true));
 
@@ -199,7 +199,7 @@ Chains of alternatives are also flatter. `a.Or.b.Or.c` now reports one group wit
 A structured explanation is most useful when it can leave the process that produced it: an API returning the reasons to a front end, or a worker recording why it skipped a job. In 2.0, `CheckResult` round-trips through `System.Text.Json` with default options:
 
 ```csharp
-var rule = Paid.Or(Broken).Named("order.settled", "Settled").AndNot(Archived);
+var rule = Paid.Or(Broken).Named("order.settled", "Settled").And.Not(Archived);
 var result = rule.Check(new Order(Archived: true));
 
 var json = JsonSerializer.Serialize(result);
