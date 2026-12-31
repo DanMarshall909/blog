@@ -14,6 +14,10 @@ const MIME = {
 export default defineConfig({
   site: 'https://blog.danmarshall.dev',
   outDir: './docs',
+  // Published links to retired articles; removing one breaks it for readers.
+  redirects: {
+    '/articles/fluent-specifications-2-0': '/articles/fluent-specifications-3-0/',
+  },
   build: {
     assets: '_astro',
   },
