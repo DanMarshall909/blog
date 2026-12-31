@@ -1,5 +1,5 @@
 ---
-title: "Fluent Specifications 3.0: Rules That Read Well, Explain Themselves and Respect Your Query Filters"
+title: "Fluent Specifications 3.1: Rules That Read Well, Explain Themselves and Respect Your Query Filters"
 author: Dan Marshall
 date: "2026-12-31"
 tags: ["C#", "dotnet", "specification-pattern", "ef-core", "source-generators", "open-source"]
