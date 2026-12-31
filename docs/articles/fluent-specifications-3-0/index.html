@@ -1,0 +1,479 @@
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fluent Specifications 3.0: Rules That Read Like the Sentence You Would Say - Technical Scratches</title><meta name="description" content="Fluent Specifications 3.0 writes negation as And.Not, names rules after their members, generates rule ID constants and stops recompiling rule lambdas."><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="alternate" href="https://blog.danmarshall.dev/feed.xml" type="application/rss+xml" title="Thoughts on software engineering and life as a developer"><link rel="stylesheet" href="/styles/fonts.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="/styles/main.css"><style>.ink-paper[data-astro-cid-emx25cyh]{--flow-duration:10s;isolation:isolate;background:#111214;position:absolute;inset:0;overflow:hidden}.ink-glow[data-astro-cid-emx25cyh],.ink-paper[data-astro-cid-emx25cyh]:after{pointer-events:none;position:absolute}.ink-glow[data-astro-cid-emx25cyh]{inset:-30%}.ink-glow--blue[data-astro-cid-emx25cyh]{animation:blue-flow var(--flow-duration) ease-in-out calc(var(--flow-duration) * -.25) infinite;background:radial-gradient(at 18% 24%,#3657965c,#0000 62%)}.ink-glow--purple[data-astro-cid-emx25cyh]{animation:purple-flow calc(var(--flow-duration) * 1.7) ease-in-out calc(var(--flow-duration) * -.55) infinite;background:radial-gradient(at 82% 76%,#693b9152,#0000 58%)}.ink-paper[data-astro-cid-emx25cyh]:after{content:"";opacity:.3;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='grain' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='1' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3' intercept='-1'/%3E%3CfeFuncG type='linear' slope='3' intercept='-1'/%3E%3CfeFuncB type='linear' slope='3' intercept='-1'/%3E%3CfeFuncA type='table' tableValues='1 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");background-size:180px 180px;inset:0}@keyframes blue-flow{0%,to{opacity:.76;transform:translate(-4%,-3%)rotate(-6deg)scale(1.02,1.05)}22%{opacity:1;transform:translate(7%,1%)rotate(7deg)scale(1.15,1.02)}47%{opacity:.86;transform:translate(3%,7%)rotate(1deg)scale(1.04,1.16)}71%{opacity:.96;transform:translate(-6%,4%)rotate(-8deg)scale(1.12,1.08)}86%{opacity:.68;transform:translate(-2%,-6%)rotate(5deg)scale(1.06,1.12)}}@keyframes purple-flow{0%,to{opacity:.75;transform:translate(4%,2%)rotate(5deg)scale(1.08,1.04)}27%{opacity:1;transform:translate(-7%,-4%)rotate(-7deg)scale(1.02,1.18)}53%{opacity:.7;transform:translate(-2%,-7%)rotate(8deg)scale(1.18,1.04)}78%{opacity:.94;transform:translate(6%,4%)rotate(-3deg)scale(1.05,1.14)}}@media (prefers-reduced-motion:reduce){.ink-glow[data-astro-cid-emx25cyh]{animation:none}}@media print{.ink-paper[data-astro-cid-emx25cyh]{display:none}}
+.mermaid-diagram{-ms-overflow-style:none;scrollbar-width:none;margin:1.75rem 0;overflow-x:auto}.mermaid-diagram::-webkit-scrollbar{display:none}.mermaid-diagram svg{min-width:38rem;max-width:100%;margin:0 auto;display:block}.mermaid-diagram svg .node rect,.mermaid-diagram svg .node polygon,.mermaid-diagram svg .node circle,.mermaid-diagram svg .cluster rect{fill:#0000!important}.mermaid-diagram svg .nodeLabel,.mermaid-diagram svg .edgeLabel,.mermaid-diagram svg .cluster-label{color:#e8e6e3}.mermaid-diagram svg .labelBkg,.mermaid-diagram svg .edgeLabel p{background:0 0!important}@media print{.mermaid-diagram svg .nodeLabel,.mermaid-diagram svg .edgeLabel,.mermaid-diagram svg .cluster-label{color:#1f2937!important}.mermaid-diagram svg .flowchart-link,.mermaid-diagram svg .node :is(rect,polygon,circle),.mermaid-diagram svg .cluster rect{stroke:#4b5563!important}.mermaid-diagram svg .marker path{fill:#4b5563!important;stroke:#4b5563!important}}@media (width<=48rem){.mermaid-diagram svg{min-width:32rem}}
+</style></head><body class="ink-site article-detail article-fluent-specifications-3-0"><div class="page-scene" aria-hidden="true"><div class="ink-paper" aria-hidden="true" data-astro-cid-emx25cyh><div class="ink-glow ink-glow--blue" data-astro-cid-emx25cyh></div><div class="ink-glow ink-glow--purple" data-astro-cid-emx25cyh></div></div></div><!-- Mobile hamburger — hidden on desktop --><button class="hamburger" id="hamburger" onclick="openDrawer()" aria-label="Open menu" aria-controls="drawer" aria-expanded="false" data-tooltip="Open site menu"><span></span><span></span><span></span></button><!-- Mobile drawer --><div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div><aside class="drawer" id="drawer" inert><div class="drawer-header"><button class="drawer-close" id="drawer-close" onclick="closeDrawer()" aria-label="Close" data-tooltip="Close the menu">✕</button></div><div class="drawer-body" id="drawer-body"><nav class="drawer-primary-nav" aria-label="Primary navigation"><div class="drawer-nav-title">Elsewhere</div><a href="/articles/resume/" data-tooltip="Read my current resume"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 3H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Z"></path><path d="M9 8h6"></path><path d="M9 12h6"></path><path d="M9 16h3"></path></svg><span>Resume</span></a><a href="/articles/selected-public-projects/" data-tooltip="Explore my selected public projects"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12a20 20 0 0 0 18 0"></path><path d="M12 11v3"></path></svg><span>Portfolio</span></a><a href="/" data-tooltip="Back to the homepage"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9 12 2l9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path><path d="M9 22V12h6v10"></path></svg><span>Home</span></a><a href="/" data-tooltip="Latest writing and featured posts"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5"></path><path d="M8 7h8"></path><path d="M8 11h7"></path></svg><span>Writing</span></a><a href="/topics/" data-tooltip="Browse articles by topic"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.59 13.41 12 22l-8.59-8.59A2 2 0 0 1 3 12V4a1 1 0 0 1 1-1h8a2 2 0 0 1 1.41.59l7.18 7.18a2 2 0 0 1 0 2.64Z"></path><path d="M7.5 7.5h.01"></path></svg><span>Topics</span></a><a href="/archive/" data-tooltip="Browse every article"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"></path><path d="M10 13h4"></path></svg><span>Archive</span></a><a href="mailto:danmarshall909@gmail.com" data-tooltip="Send me an email"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg><span>Email Dan</span></a><a href="https://www.linkedin.com/in/developerdan/" data-tooltip="View my LinkedIn profile"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6Z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg><span>LinkedIn</span></a><a href="https://github.com/DanMarshall909" data-tooltip="View my GitHub profile"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.5 2-5-2-7-2"></path></svg><span>GitHub</span></a><a href="/feed.xml" data-tooltip="Subscribe to the RSS feed"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg><span>RSS</span></a><button class="drawer-print-button" type="button" onclick="window.print()"><svg aria-hidden="true" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg><span>Save PDF</span></button></nav></div></aside><header class="header" data-home-link="/"><div class="content-wrap site-shell"><div class="header-content-group"><div class="site-brand"><a href="/">Technical Scratches</a></div><nav class="site-nav" aria-label="Primary navigation"><a href="/articles/resume/" data-tooltip="Read my current resume">Resume</a><a href="/articles/selected-public-projects/" data-tooltip="Explore my selected public projects">Portfolio</a><a href="/" data-tooltip="Latest writing and featured posts">Writing</a><a href="/topics/" data-tooltip="Browse articles by topic">Topics</a><a href="/archive/" data-tooltip="Browse every article">Archive</a><a href="/feed.xml" data-tooltip="Subscribe to the RSS feed">RSS</a><a href="mailto:danmarshall909@gmail.com" data-tooltip="Send me an email">Contact</a></nav></div></div></header><main id="content"><div class="content-wrap site-shell"><div class="page-pane" id="page-pane"><nav class="toc" id="page-toc" aria-label="Table of contents"><div class="toc-socials"><a href="mailto:danmarshall909@gmail.com" aria-label="Email"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></a><a href="https://www.linkedin.com/in/developerdan/" aria-label="LinkedIn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6Z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg></a><a href="https://github.com/DanMarshall909" aria-label="GitHub"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.5 2-5-2-7-2"></path></svg></a><a href="/feed.xml" aria-label="RSS"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></div><p class="toc-title">On this page</p><section class="toc-group"><ul class="toc-list"><li class="toc-item"><a class="toc-link" href="#the-thirty-second-version">The Thirty-Second Version</a></li><li class="toc-item"><a class="toc-link" href="#what-is-new-in-30">What Is New in 3.0</a></li><li class="toc-item"><a class="toc-link" href="#negation-reads-as-separate-words">Negation Reads as Separate Words</a></li><li class="toc-item"><a class="toc-link" href="#specfor-not-specdefine">Spec.For, Not Spec.Define</a></li><li class="toc-item"><a class="toc-link" href="#rules-are-named-after-their-members">Rules Are Named After Their Members</a></li><li class="toc-item"><a class="toc-link" href="#rule-ids-without-the-strings">Rule IDs Without the Strings</a></li><li class="toc-item"><a class="toc-link" href="#reading-a-rule-no-longer-recompiles-it">Reading a Rule No Longer Recompiles It</a></li><li class="toc-item"><a class="toc-link" href="#long-chains-no-longer-overflow-the-stack">Long Chains No Longer Overflow the Stack</a></li><li class="toc-item"><a class="toc-link" href="#upgrading">Upgrading</a></li><li class="toc-item"><a class="toc-link" href="#try-it">Try It</a></li></ul></section></nav><script type="module">var e=document.getElementById(`page-toc`),t=document.getElementById(`page-pane`),n=document.getElementById(`drawer-body`),r=matchMedia(`(max-width: 900px)`),i=()=>document.getElementById(`drawer-close`)?.click();function a(){(r.matches?n:t).prepend(e),r.matches||i()}r.addEventListener(`change`,a),a();var o=Array.from(e.querySelectorAll(`.toc-link[href^="#"]`)),s=o.map(e=>document.getElementById(decodeURIComponent(e.hash.slice(1))));function c(){let t=0,n=parseFloat(getComputedStyle(e).top);s.forEach((e,r)=>{e&&e.getBoundingClientRect().top<=n+1&&(t=r)}),o.forEach((e,n)=>{e.classList.toggle(`toc-active`,n===t),n===t?e.setAttribute(`aria-current`,`location`):e.removeAttribute(`aria-current`)})}window.addEventListener(`scroll`,c,{passive:!0}),window.addEventListener(`resize`,c),c(),e.addEventListener(`click`,e=>{let t=e.target instanceof Element?e.target.closest(`.toc-link[href^="#"]`):null,n=t&&document.getElementById(decodeURIComponent(t.hash.slice(1)));n&&(e.preventDefault(),i(),n.scrollIntoView({behavior:matchMedia(`(prefers-reduced-motion: reduce)`).matches?`auto`:`smooth`,block:`start`}),n.setAttribute(`tabindex`,`-1`),n.focus({preventScroll:!0}),history.pushState(null,``,t.hash))});</script><div class="page-main" id="page-main"><article id="article-start" class="article" style="--hero-image-position: center; --hero-image-scale: 1;"><section class="content prose"><div class="title-with-image"><div class="article-title-actions"><h1>Fluent Specifications 3.0: Rules That Read Like the Sentence You Would Say</h1><a class="pdf-button article-pdf-button" href="#article-start" onclick="event.preventDefault(); window.print();" aria-label="Print or save this article as a PDF"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>Print / Save PDF</span></a></div><div class="article-meta"><p class="publish-date">31 December 2026</p><p class="reading-time">6 min read</p></div></div><p><a href="https://fluent-specifications.danmarshall.dev">Fluent Specifications</a> 3.0.0 is on NuGet, for all four packages. It is my C# implementation of the Specification Pattern: a business rule gets a name, composes into readable domain language, explains itself when it fails and reaches the database without leaking <code>IQueryable</code> into application code.</p>
+<p><a href="/articles/fluent-specifications-2-0/">2.0</a> was about what a rule can do. 3.0 is about how a rule reads. It changes the words you write, not the results you get, and it fixes two things that were slower or more fragile than they should have been.</p>
+<hr>
+<h2 id="the-thirty-second-version">The Thirty-Second Version</h2>
+<p>A rule is a named value in a catalog:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#E1E4E8">[</span><span style="color:#B392F0">SpecificationSet</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">Order</span><span style="color:#E1E4E8">&gt;(</span><span style="color:#B392F0">GenerateSearch</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> true</span><span style="color:#E1E4E8">)]</span></span>
+<span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> static</span><span style="color:#F97583"> partial</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> OrderRules</span></span>
+<span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#F97583"> static</span><span style="color:#B392F0"> Spec</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">Order</span><span style="color:#E1E4E8">&gt; </span><span style="color:#B392F0">Paid</span><span style="color:#F97583"> =&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">        Spec.</span><span style="color:#B392F0">For</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">Order</span><span style="color:#E1E4E8">&gt;(</span><span style="color:#9ECBFF">"order.paid"</span><span style="color:#E1E4E8">, </span><span style="color:#B392F0">order</span><span style="color:#F97583"> =&gt;</span><span style="color:#E1E4E8"> order.Paid);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#F97583"> static</span><span style="color:#B392F0"> Spec</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">Order</span><span style="color:#E1E4E8">&gt; </span><span style="color:#B392F0">HasDeliveryAddress</span><span style="color:#F97583"> =&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">        Spec.</span><span style="color:#B392F0">For</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">Order</span><span style="color:#E1E4E8">&gt;(</span></span>
+<span class="line"><span style="color:#9ECBFF">            "order.has-delivery-address"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#B392F0">            order</span><span style="color:#F97583"> =&gt;</span><span style="color:#E1E4E8"> order.HasDeliveryAddress);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#F97583"> static</span><span style="color:#B392F0"> Spec</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">Order</span><span style="color:#E1E4E8">&gt; </span><span style="color:#B392F0">Suspended</span><span style="color:#F97583"> =&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">        Spec.</span><span style="color:#B392F0">For</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">Order</span><span style="color:#E1E4E8">&gt;(</span><span style="color:#9ECBFF">"order.suspended"</span><span style="color:#E1E4E8">, </span><span style="color:#B392F0">order</span><span style="color:#F97583"> =&gt;</span><span style="color:#E1E4E8"> order.Suspended);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">    [</span><span style="color:#B392F0">Expose</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#F97583"> static</span><span style="color:#B392F0"> Spec</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">Order</span><span style="color:#E1E4E8">&gt; </span><span style="color:#B392F0">CanShip</span><span style="color:#F97583"> =&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">        Paid</span></span>
+<span class="line"><span style="color:#E1E4E8">            .</span><span style="color:#B392F0">And</span><span style="color:#E1E4E8">(HasDeliveryAddress)</span></span>
+<span class="line"><span style="color:#E1E4E8">            .And.</span><span style="color:#B392F0">Not</span><span style="color:#E1E4E8">(Suspended)</span></span>
+<span class="line"><span style="color:#E1E4E8">            .</span><span style="color:#B392F0">Named</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#9ECBFF">                "order.can-ship"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#B392F0">                failure</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"The order is not ready to ship."</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>A source generator turns the catalog into fluent connectors, so rules compose without lambdas or operator overloads:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> static</span><span style="color:#B392F0"> Spec</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">Order</span><span style="color:#E1E4E8">&gt; </span><span style="color:#B392F0">ReadyToShip</span><span style="color:#E1E4E8">() </span><span style="color:#F97583">=&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">    CanShip.And.HighPriority.And.Not.Suspended;</span></span></code></pre>
+<p>Compare that with the same catalog in 2.0 and three things have changed: <code>Spec.Define</code> is <code>Spec.For</code>, <code>AndNot</code> is <code>And.Not</code>, and the names <code>"Paid"</code>, <code>"Has delivery address"</code> and <code>"Can ship"</code> are gone from the definitions.</p>
+<hr>
+<h2 id="what-is-new-in-30">What Is New in 3.0</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Syntax</td>
+<td>Negation is written <code>And.Not</code> and <code>Or.Not</code></td>
+</tr>
+<tr>
+<td>Syntax</td>
+<td><code>Spec.Define</code> and <code>SearchField.Define</code> are renamed <code>For</code></td>
+</tr>
+<tr>
+<td>Definitions</td>
+<td>A rule is named after the member that declares it</td>
+</tr>
+<tr>
+<td>Generator</td>
+<td>Each catalog gets constants for its rule IDs</td>
+</tr>
+<tr>
+<td>Generator</td>
+<td>A warning when two catalogs declare the same rule ID</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>A rule read from its catalog is no longer compiled on every access</td>
+</tr>
+<tr>
+<td>Robustness</td>
+<td>Very long chains no longer overflow the stack</td>
+</tr>
+</tbody>
+</table>
+<p>Rule IDs, failure shapes, node paths, translation error codes and serialised results are the same as in 2.0. Nothing you have stored or sent to a client changes.</p>
+<hr>
+<h2 id="negation-reads-as-separate-words">Negation Reads as Separate Words</h2>
+<p>In 2.0 a negated rule was joined with <code>AndNot</code> or <code>OrNot</code>:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#6A737D">// 2.0</span></span>
+<span class="line"><span style="color:#E1E4E8">CanShip.And.HighPriority.AndNot.Suspended</span></span></code></pre>
+<p><code>AndNot</code> is one unfamiliar word in the middle of a sentence. In 3.0 <code>Not</code> is a member of the connector, so the chain keeps <code>And</code>, <code>Or</code> and <code>Not</code> apart:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#6A737D">// 3.0</span></span>
+<span class="line"><span style="color:#E1E4E8">CanShip.And.HighPriority.And.Not.Suspended</span></span></code></pre>
+<p>Both forms work the same way — with a generated rule name, or with any specification in parentheses:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#F97583">var</span><span style="color:#B392F0"> rule</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> Paid.And.</span><span style="color:#B392F0">Not</span><span style="color:#E1E4E8">(Archived);</span></span></code></pre>
+<p>The rule tree underneath is identical, so rendering, diagnostics and SQL translation are too. A search composes the same way: <code>Order.Search.Matching.CanShip.And.Not.Suspended</code>.</p>
+<hr>
+<h2 id="specfor-not-specdefine"><code>Spec.For</code>, Not <code>Spec.Define</code></h2>
+<p><code>Define</code> was the only verb among the factories. <code>For</code> reads as a phrase with its type argument — a spec for <code>Order</code> — in the same style as the rest of the chain:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#E1E4E8">Spec.</span><span style="color:#B392F0">For</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">Order</span><span style="color:#E1E4E8">&gt;(</span><span style="color:#9ECBFF">"order.paid"</span><span style="color:#E1E4E8">, </span><span style="color:#B392F0">order</span><span style="color:#F97583"> =&gt;</span><span style="color:#E1E4E8"> order.Paid);</span></span></code></pre>
+<p><code>SearchField.Define</code> becomes <code>SearchField.For</code> for the same reason. The arguments have not changed, so this is a find-and-replace.</p>
+<hr>
+<h2 id="rules-are-named-after-their-members">Rules Are Named After Their Members</h2>
+<p>A 2.0 definition repeated itself. A property called <code>Paid</code> passed the name <code>"Paid"</code>, and a property called <code>HasDeliveryAddress</code> passed <code>"Has delivery address"</code>.</p>
+<p>In 3.0 the name is optional. Without one, a rule takes the name of the property or method that declares it, written as a sentence:</p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Paid</code></td>
+<td>Paid</td>
+</tr>
+<tr>
+<td><code>HasDeliveryAddress</code></td>
+<td>Has delivery address</td>
+</tr>
+<tr>
+<td><code>IsVIPCustomer</code></td>
+<td>Is VIP customer</td>
+</tr>
+<tr>
+<td><code>PaidWithin30Days</code></td>
+<td>Paid within 30 days</td>
+</tr>
+</tbody>
+</table>
+<p><code>Named</code> does the same for a composite, so <code>CanShip</code> above is named “Can ship” without saying so.</p>
+<p>The ID stays explicit, on purpose. A name is for people and can follow a rename. An ID is what logs, client mappings and tests depend on, so renaming a member must never change it.</p>
+<p>When the name should say something else, pass it after the ID as before:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> static</span><span style="color:#B392F0"> Spec</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">Order</span><span style="color:#E1E4E8">&gt; </span><span style="color:#B392F0">CustomerReferenceIsNot</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">string</span><span style="color:#B392F0"> blockedReference</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">=&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">    Spec.</span><span style="color:#B392F0">For</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">Order</span><span style="color:#E1E4E8">&gt;(</span></span>
+<span class="line"><span style="color:#9ECBFF">        "order.customer-reference-is-not"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">        "Customer reference is not blocked"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#B392F0">        order</span><span style="color:#F97583"> =&gt;</span><span style="color:#E1E4E8"> order.CustomerReference </span><span style="color:#F97583">!=</span><span style="color:#E1E4E8"> blockedReference);</span></span></code></pre>
+<hr>
+<h2 id="rule-ids-without-the-strings">Rule IDs Without the Strings</h2>
+<p>An ID used to be written in the definition and then again wherever a test, a log filter or a front-end mapping referred to it. The generator now adds an <code>Ids</code> class to each catalog:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#E1E4E8">Assert.</span><span style="color:#B392F0">Equal</span><span style="color:#E1E4E8">(OrderRules.Ids.Paid, failure.RuleId);</span></span></code></pre>
+<p>They are constants, so they work in attributes and <code>switch</code> cases as well. A rule gets one when its member returns a <code>Spec.For</code> or <code>Named</code> call whose ID the compiler can evaluate. A catalog that already declares its own <code>Ids</code> member is left alone.</p>
+<p>The generator also checks the other direction. If two catalogs in a project declare the same ID, it warns with <code>FSPEC008</code> at both declarations and names the other rule. The first build with that check found a duplicate in my own examples.</p>
+<hr>
+<h2 id="reading-a-rule-no-longer-recompiles-it">Reading a Rule No Longer Recompiles It</h2>
+<p>This one is not visible in the syntax, but it is the change I would upgrade for.</p>
+<p>A rule property builds a new expression tree every time it is read, and each new rule compiled its own. The generated connectors cached their rules, so <code>Paid.And.HighPriority</code> was fine. A rule read directly was not:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#F97583">if</span><span style="color:#E1E4E8"> (OrderRules.Paid.</span><span style="color:#B392F0">Matches</span><span style="color:#E1E4E8">(order)) { </span><span style="color:#F97583">..</span><span style="color:#E1E4E8">. }</span></span></code></pre>
+<p>In 2.0 that line compiled a lambda on every call — about 138 µs on my machine, almost all of it compilation. In a loop over ten thousand orders that is more than a second spent compiling the same lambda.</p>
+<p>3.0 compiles a predicate once per <em>shape</em>. Two predicates have the same shape when they differ only in the objects they hold, such as the value a parameterised rule captured. The compiled form is shared and each rule hands it its own values. The same line now takes about 3 µs, which is the cost of building the expression tree itself.</p>
+<p>Parameterised rules benefit as well. <code>WorthAtLeast(100)</code> and <code>WorthAtLeast(200)</code> share one compiled form and still compare against their own amounts. A captured variable is still read when the rule is evaluated, exactly as a closure would behave.</p>
+<hr>
+<h2 id="long-chains-no-longer-overflow-the-stack">Long Chains No Longer Overflow the Stack</h2>
+<p><code>Matches</code> and <code>Check</code> used to call themselves once per node. That is fine for a rule a person writes by hand. It is not fine for a rule built from data:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#F97583">var</span><span style="color:#B392F0"> all</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> Spec.</span><span style="color:#B392F0">AllOf</span><span style="color:#E1E4E8">(rulesFromConfiguration);</span></span></code></pre>
+<p>Ten thousand rules worked. A hundred thousand overflowed the stack, and a stack overflow in .NET takes the process with it — there is no exception to catch.</p>
+<p>Both now walk the tree with their own stack, so depth is limited by memory. <code>Matches</code> still allocates nothing for ordinary rules, and a chain of ten evaluates about 30% faster than it did with the recursive walk.</p>
+<p>Two honest limits remain. Rendering a rule with <code>ToString()</code> and walking it with a visitor still recurse, so a chain that deep can be evaluated but not yet printed. And a diagnostic <code>Check</code> in which thousands of rules fail at once builds a node path for each failure, which gets expensive long before it gets dangerous.</p>
+<hr>
+<h2 id="upgrading">Upgrading</h2>
+<p>3.0.0 has the same requirements as 2.0.0: .NET 11, C# 15 and, for the EF Core package, EF Core 11. Upgrade all four packages together:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">dotnet</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> package</span><span style="color:#9ECBFF"> DanMarshall.FluentSpecifications</span><span style="color:#79B8FF"> --version</span><span style="color:#79B8FF"> 3.0.0</span></span>
+<span class="line"><span style="color:#B392F0">dotnet</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> package</span><span style="color:#9ECBFF"> DanMarshall.FluentSpecifications.Repositories</span><span style="color:#79B8FF"> --version</span><span style="color:#79B8FF"> 3.0.0</span></span>
+<span class="line"><span style="color:#B392F0">dotnet</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> package</span><span style="color:#9ECBFF"> DanMarshall.FluentSpecifications.EntityFrameworkCore</span><span style="color:#79B8FF"> --version</span><span style="color:#79B8FF"> 3.0.0</span></span></code></pre>
+<p>For most projects the upgrade is three replacements:</p>
+<ol>
+<li><code>AndNot</code> becomes <code>And.Not</code>, and <code>OrNot</code> becomes <code>Or.Not</code>.</li>
+<li><code>Spec.Define</code> becomes <code>Spec.For</code>.</li>
+<li><code>SearchField.Define</code> becomes <code>SearchField.For</code>.</li>
+</ol>
+<p>Then three things to check:</p>
+<ul>
+<li><code>Named</code> has a new signature. Source compiles unchanged, but an assembly built against 2.x must be recompiled.</li>
+<li>Code inside a catalog that refers to something else called <code>Ids</code> now sees the generated class. Qualify that reference.</li>
+<li>If your build treats warnings as errors, <code>FSPEC008</code> will stop it until rules in different catalogs have IDs of their own.</li>
+</ul>
+<p>Deleting the names from your definitions is optional. Definitions that pass a name keep it.</p>
+<p>The <a href="https://fluent-specifications.danmarshall.dev/docs/migrating/">migration guide</a> has the complete table.</p>
+<hr>
+<h2 id="try-it">Try It</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">dotnet</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> package</span><span style="color:#9ECBFF"> DanMarshall.FluentSpecifications</span></span></code></pre>
+<p>The <a href="https://fluent-specifications.danmarshall.dev">documentation</a> starts with a small example and works up to the EF Core guide. Every C# sample in it is extracted from compiled source in the repository, so the docs cannot drift quietly from the code. The source is on <a href="https://github.com/DanMarshall909/fluent-specifications">GitHub</a>, and issues are welcome.</p>
+<script>
+  (async function () {
+    const diagrams = document.querySelectorAll(
+      'article.article pre[data-language="mermaid"] > code',
+    );
+    if (!diagrams.length) return;
+
+    const { default: mermaid } = await import(
+      'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'
+    );
+
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      themeVariables: {
+        background: 'transparent',
+        primaryColor: 'transparent',
+        primaryBorderColor: '#b8b2ac',
+        primaryTextColor: '#e8e6e3',
+        secondaryColor: 'transparent',
+        secondaryBorderColor: '#b8b2ac',
+        secondaryTextColor: '#e8e6e3',
+        tertiaryColor: 'transparent',
+        tertiaryBorderColor: '#b8b2ac',
+        tertiaryTextColor: '#e8e6e3',
+        clusterBkg: 'transparent',
+        clusterBorder: '#b8b2ac',
+        lineColor: '#b8b2ac',
+        edgeLabelBackground: 'transparent',
+        fontFamily: 'inherit',
+      },
+      flowchart: { useMaxWidth: true, htmlLabels: true },
+    });
+
+    const containers = [];
+    diagrams.forEach(function (code) {
+      const container = document.createElement('div');
+      container.className = 'mermaid-diagram';
+      container.textContent = code.textContent || '';
+      code.parentElement.replaceWith(container);
+      containers.push(container);
+    });
+
+    await mermaid.run({ nodes: containers });
+  })();
+</script></section></article><script>
+    (function () {
+      if (window.location.hash) return;
+      if (!window.matchMedia('(max-width: 768px)').matches) return;
+
+      var navigationEntry = performance.getEntriesByType('navigation')[0];
+      if (navigationEntry && navigationEntry.type === 'back_forward') return;
+
+      function scrollToArticleStart() {
+        var articleStart = document.getElementById('article-start');
+        if (!articleStart) return;
+        articleStart.scrollIntoView({ block: 'start', inline: 'nearest' });
+      }
+
+      requestAnimationFrame(function () {
+        requestAnimationFrame(scrollToArticleStart);
+      });
+
+      window.addEventListener('load', scrollToArticleStart, { once: true });
+    })();
+  </script></div></div></div></main><footer class="site-footer"><div class="content-wrap site-shell"><section class="copy"><p>&copy; 2026 Dan Marshall</p></section></div></footer><script>
+      // Drawer
+      function openDrawer() {
+        document.getElementById("drawer").classList.add("drawer-open");
+        document.getElementById("drawer").removeAttribute("inert");
+        document
+          .getElementById("drawer-overlay")
+          .classList.add("drawer-overlay-visible");
+        var hamburger = document.getElementById("hamburger");
+        hamburger.classList.remove("hamburger-idle");
+        hamburger.setAttribute("aria-expanded", "true");
+      }
+
+      function closeDrawer() {
+        document.getElementById("drawer").classList.remove("drawer-open");
+        document.getElementById("drawer").setAttribute("inert", "");
+        document
+          .getElementById("drawer-overlay")
+          .classList.remove("drawer-overlay-visible");
+        var hamburger = document.getElementById("hamburger");
+        hamburger.setAttribute("aria-expanded", "false");
+        window.dispatchEvent(new Event("hamburger-active"));
+      }
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeDrawer();
+      });
+
+      (function () {
+        var hamburger = document.getElementById("hamburger");
+        if (!hamburger) return;
+
+        var idleTimer;
+        var idleDelay = 1800;
+
+        function isDrawerOpen() {
+          return hamburger.getAttribute("aria-expanded") === "true";
+        }
+
+        function showHamburger() {
+          hamburger.classList.remove("hamburger-idle");
+          window.clearTimeout(idleTimer);
+          if (isDrawerOpen()) return;
+          idleTimer = window.setTimeout(function () {
+            if (!isDrawerOpen()) hamburger.classList.add("hamburger-idle");
+          }, idleDelay);
+        }
+
+        ["scroll", "resize", "pointermove", "touchstart", "keydown", "hamburger-active"].forEach(
+          function (eventName) {
+            window.addEventListener(eventName, showHamburger, { passive: true });
+          },
+        );
+
+        hamburger.addEventListener("focus", showHamburger);
+        hamburger.addEventListener("mouseenter", showHamburger);
+        showHamburger();
+      })();
+
+      // Disclose long article code blocks and expand them for printing.
+      (function () {
+        if (!document.body.classList.contains("article-detail")) return;
+
+        var content = document.querySelector("section.content");
+        if (!content) return;
+
+        var longCodeBlocks = [];
+        var longCodeThreshold = 50;
+
+        function getCodeLineCount(pre) {
+          var shikiLines = pre.querySelectorAll(".line");
+          if (shikiLines.length) return shikiLines.length;
+
+          var text = pre.textContent || "";
+          var lines = text.split(/\r\n|\r|\n/);
+          if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
+          return lines.length;
+        }
+
+        function setCodeToggleLabel(summary, details) {
+          var lines = details.getAttribute("data-code-lines");
+          summary.textContent =
+            (details.open ? "Hide code" : "Show code") +
+            " (" +
+            lines +
+            " lines)";
+        }
+
+        content.querySelectorAll("pre").forEach(function (pre) {
+          if (pre.closest(".code-disclosure")) return;
+
+          var lineCount = getCodeLineCount(pre);
+          if (lineCount <= longCodeThreshold) return;
+
+          var details = document.createElement("details");
+          details.className = "code-disclosure";
+          details.setAttribute("data-code-lines", String(lineCount));
+
+          var summary = document.createElement("summary");
+          summary.className = "code-disclosure-summary";
+          details.appendChild(summary);
+
+          pre.parentNode.insertBefore(details, pre);
+          details.appendChild(pre);
+          setCodeToggleLabel(summary, details);
+
+          details.addEventListener("toggle", function () {
+            setCodeToggleLabel(summary, details);
+          });
+
+          longCodeBlocks.push(details);
+        });
+
+        if (longCodeBlocks.length) {
+          var printOpenedBlocks = [];
+          window.addEventListener("beforeprint", function () {
+            printOpenedBlocks = longCodeBlocks.filter(function (details) {
+              return !details.open;
+            });
+            printOpenedBlocks.forEach(function (details) {
+              details.open = true;
+            });
+          });
+          window.addEventListener("afterprint", function () {
+            printOpenedBlocks.forEach(function (details) {
+              details.open = false;
+            });
+            printOpenedBlocks = [];
+          });
+        }
+
+      })();
+    </script><script>
+      (function () {
+        const header = document.querySelector(".header[data-home-link]");
+        if (!(header instanceof HTMLElement)) return;
+
+        header.addEventListener("click", function (event) {
+          if (!(event.target instanceof Element)) return;
+          if (
+            event.target.closest(
+              'a, button, input, select, textarea, summary, [role="button"]',
+            )
+          )
+            return;
+
+          const href = header.dataset.homeLink || "/";
+          if (window.location.pathname === href) return;
+          window.location.href = href;
+        });
+      })();
+    </script><script>
+      (function () {
+        const preferenceCookie = "code-wrap";
+
+        function createToggleButton(className, label, icon) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `code-toggle ${className}`;
+          button.setAttribute("aria-label", label);
+          button.innerHTML = icon;
+          return button;
+        }
+
+        function createWrapToggle(pre, onToggle) {
+          const iconMarkup = `
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false" role="img">
+              <path d="M5 7h14" />
+              <path d="M5 12h11c1 0 3 .5 3 2.5S17.333 17 16.5 17H12" />
+              <path d="M5 17h4" />
+              <path d="M15 17l2-2" />
+              <path d="M15 17l2 2" />
+            </svg>
+          `;
+          const button = createToggleButton(
+            "code-wrap-toggle",
+            "Toggle code wrapping",
+            iconMarkup,
+          );
+          button.addEventListener("click", onToggle);
+          pre.appendChild(button);
+        }
+
+        function readWrapPreference() {
+          const prefix = preferenceCookie + "=";
+          const setting = document.cookie
+            .split("; ")
+            .find(function (cookie) {
+              return cookie.startsWith(prefix);
+            });
+
+          return setting ? setting.slice(prefix.length) !== "off" : true;
+        }
+
+        function saveWrapPreference(isWrapped) {
+          document.cookie =
+            preferenceCookie +
+            "=" +
+            (isWrapped ? "on" : "off") +
+            "; Max-Age=31536000; Path=/; SameSite=Lax";
+        }
+
+        function applyWrapPreference(codeBlocks, isWrapped) {
+          codeBlocks.forEach(function (pre) {
+            pre.classList.toggle("wrap-enabled", isWrapped);
+            const button = pre.querySelector(".code-wrap-toggle");
+            if (button) {
+              button.setAttribute(
+                "aria-label",
+                isWrapped ? "Disable code wrapping" : "Enable code wrapping",
+              );
+            }
+          });
+        }
+
+        function initCodeWrapToggles() {
+          const codeBlocks = Array.from(
+            document.querySelectorAll("article.article pre"),
+          );
+          let isWrapped = readWrapPreference();
+
+          codeBlocks.forEach(function (pre) {
+            createWrapToggle(pre, function () {
+              isWrapped = !isWrapped;
+              saveWrapPreference(isWrapped);
+              applyWrapPreference(codeBlocks, isWrapped);
+            });
+          });
+
+          applyWrapPreference(codeBlocks, isWrapped);
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", initCodeWrapToggles);
+        } else {
+          initCodeWrapToggles();
+        }
+      })();
+    </script></body></html>
