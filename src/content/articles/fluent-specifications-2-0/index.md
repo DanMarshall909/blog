@@ -6,6 +6,8 @@ tags: ["C#", "dotnet", "specification-pattern", "ef-core", "open-source"]
 description: "Fluent Specifications 2.0 moves to .NET 11, ships repository and EF Core packages, guards global query filters and makes rule diagnostics serialisable."
 ---
 
+> **Update:** [Fluent Specifications 3.0](/articles/fluent-specifications-3-0/) has since been released. The samples below use the 2.0 syntax: in 3.0, `AndNot` is written `And.Not` and `Spec.Define` is `Spec.For`. Everything else in this article still applies.
+
 [Fluent Specifications](https://fluent-specifications.danmarshall.dev) 2.0.0 is on NuGet. It is my C# implementation of the Specification Pattern: business rules get a name, compose into readable domain language, explain themselves when they fail and reach the database without leaking `IQueryable` into application code.
 
 This release moves the library to .NET 11, publishes the repository and EF Core packages for the first time, and tightens two areas where 1.x was weaker than I wanted: explanations that cross a process boundary, and global query filters.
