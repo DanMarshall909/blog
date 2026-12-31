@@ -1,0 +1,486 @@
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fluent Specifications 2.0: Rules That Explain Themselves and Respect Your Query Filters - Technical Scratches</title><meta name="description" content="Fluent Specifications 2.0 moves to .NET 11, ships repository and EF Core packages, guards global query filters and makes rule diagnostics serialisable."><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="alternate" href="https://blog.danmarshall.dev/feed.xml" type="application/rss+xml" title="Thoughts on software engineering and life as a developer"><link rel="stylesheet" href="/styles/fonts.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="/styles/main.css"><style>.ink-paper[data-astro-cid-emx25cyh]{--flow-duration:10s;isolation:isolate;background:#111214;position:absolute;inset:0;overflow:hidden}.ink-glow[data-astro-cid-emx25cyh],.ink-paper[data-astro-cid-emx25cyh]:after{pointer-events:none;position:absolute}.ink-glow[data-astro-cid-emx25cyh]{inset:-30%}.ink-glow--blue[data-astro-cid-emx25cyh]{animation:blue-flow var(--flow-duration) ease-in-out calc(var(--flow-duration) * -.25) infinite;background:radial-gradient(at 18% 24%,#3657965c,#0000 62%)}.ink-glow--purple[data-astro-cid-emx25cyh]{animation:purple-flow calc(var(--flow-duration) * 1.7) ease-in-out calc(var(--flow-duration) * -.55) infinite;background:radial-gradient(at 82% 76%,#693b9152,#0000 58%)}.ink-paper[data-astro-cid-emx25cyh]:after{content:"";opacity:.3;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='grain' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='1' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3' intercept='-1'/%3E%3CfeFuncG type='linear' slope='3' intercept='-1'/%3E%3CfeFuncB type='linear' slope='3' intercept='-1'/%3E%3CfeFuncA type='table' tableValues='1 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");background-size:180px 180px;inset:0}@keyframes blue-flow{0%,to{opacity:.76;transform:translate(-4%,-3%)rotate(-6deg)scale(1.02,1.05)}22%{opacity:1;transform:translate(7%,1%)rotate(7deg)scale(1.15,1.02)}47%{opacity:.86;transform:translate(3%,7%)rotate(1deg)scale(1.04,1.16)}71%{opacity:.96;transform:translate(-6%,4%)rotate(-8deg)scale(1.12,1.08)}86%{opacity:.68;transform:translate(-2%,-6%)rotate(5deg)scale(1.06,1.12)}}@keyframes purple-flow{0%,to{opacity:.75;transform:translate(4%,2%)rotate(5deg)scale(1.08,1.04)}27%{opacity:1;transform:translate(-7%,-4%)rotate(-7deg)scale(1.02,1.18)}53%{opacity:.7;transform:translate(-2%,-7%)rotate(8deg)scale(1.18,1.04)}78%{opacity:.94;transform:translate(6%,4%)rotate(-3deg)scale(1.05,1.14)}}@media (prefers-reduced-motion:reduce){.ink-glow[data-astro-cid-emx25cyh]{animation:none}}@media print{.ink-paper[data-astro-cid-emx25cyh]{display:none}}
+.mermaid-diagram{-ms-overflow-style:none;scrollbar-width:none;margin:1.75rem 0;overflow-x:auto}.mermaid-diagram::-webkit-scrollbar{display:none}.mermaid-diagram svg{min-width:38rem;max-width:100%;margin:0 auto;display:block}.mermaid-diagram svg .node rect,.mermaid-diagram svg .node polygon,.mermaid-diagram svg .node circle,.mermaid-diagram svg .cluster rect{fill:#0000!important}.mermaid-diagram svg .nodeLabel,.mermaid-diagram svg .edgeLabel,.mermaid-diagram svg .cluster-label{color:#e8e6e3}.mermaid-diagram svg .labelBkg,.mermaid-diagram svg .edgeLabel p{background:0 0!important}@media print{.mermaid-diagram svg .nodeLabel,.mermaid-diagram svg .edgeLabel,.mermaid-diagram svg .cluster-label{color:#1f2937!important}.mermaid-diagram svg .flowchart-link,.mermaid-diagram svg .node :is(rect,polygon,circle),.mermaid-diagram svg .cluster rect{stroke:#4b5563!important}.mermaid-diagram svg .marker path{fill:#4b5563!important;stroke:#4b5563!important}}@media (width<=48rem){.mermaid-diagram svg{min-width:32rem}}
+</style></head><body class="ink-site article-detail article-fluent-specifications-2-0"><div class="page-scene" aria-hidden="true"><div class="ink-paper" aria-hidden="true" data-astro-cid-emx25cyh><div class="ink-glow ink-glow--blue" data-astro-cid-emx25cyh></div><div class="ink-glow ink-glow--purple" data-astro-cid-emx25cyh></div></div></div><!-- Mobile hamburger — hidden on desktop --><button class="hamburger" id="hamburger" onclick="openDrawer()" aria-label="Open menu" aria-controls="drawer" aria-expanded="false" data-tooltip="Open site menu"><span></span><span></span><span></span></button><!-- Mobile drawer --><div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div><aside class="drawer" id="drawer" inert><div class="drawer-header"><button class="drawer-close" id="drawer-close" onclick="closeDrawer()" aria-label="Close" data-tooltip="Close the menu">✕</button></div><div class="drawer-body" id="drawer-body"><nav class="drawer-primary-nav" aria-label="Primary navigation"><div class="drawer-nav-title">Elsewhere</div><a href="/articles/resume/" data-tooltip="Read my current resume"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 3H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Z"></path><path d="M9 8h6"></path><path d="M9 12h6"></path><path d="M9 16h3"></path></svg><span>Resume</span></a><a href="/articles/selected-public-projects/" data-tooltip="Explore my selected public projects"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12a20 20 0 0 0 18 0"></path><path d="M12 11v3"></path></svg><span>Portfolio</span></a><a href="/" data-tooltip="Back to the homepage"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9 12 2l9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path><path d="M9 22V12h6v10"></path></svg><span>Home</span></a><a href="/" data-tooltip="Latest writing and featured posts"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5"></path><path d="M8 7h8"></path><path d="M8 11h7"></path></svg><span>Writing</span></a><a href="/topics/" data-tooltip="Browse articles by topic"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.59 13.41 12 22l-8.59-8.59A2 2 0 0 1 3 12V4a1 1 0 0 1 1-1h8a2 2 0 0 1 1.41.59l7.18 7.18a2 2 0 0 1 0 2.64Z"></path><path d="M7.5 7.5h.01"></path></svg><span>Topics</span></a><a href="/archive/" data-tooltip="Browse every article"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"></path><path d="M10 13h4"></path></svg><span>Archive</span></a><a href="mailto:danmarshall909@gmail.com" data-tooltip="Send me an email"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg><span>Email Dan</span></a><a href="https://www.linkedin.com/in/developerdan/" data-tooltip="View my LinkedIn profile"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6Z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg><span>LinkedIn</span></a><a href="https://github.com/DanMarshall909" data-tooltip="View my GitHub profile"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.5 2-5-2-7-2"></path></svg><span>GitHub</span></a><a href="/feed.xml" data-tooltip="Subscribe to the RSS feed"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg><span>RSS</span></a><button class="drawer-print-button" type="button" onclick="window.print()"><svg aria-hidden="true" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg><span>Save PDF</span></button></nav></div></aside><header class="header" data-home-link="/"><div class="content-wrap site-shell"><div class="header-content-group"><div class="site-brand"><a href="/">Technical Scratches</a></div><nav class="site-nav" aria-label="Primary navigation"><a href="/articles/resume/" data-tooltip="Read my current resume">Resume</a><a href="/articles/selected-public-projects/" data-tooltip="Explore my selected public projects">Portfolio</a><a href="/" data-tooltip="Latest writing and featured posts">Writing</a><a href="/topics/" data-tooltip="Browse articles by topic">Topics</a><a href="/archive/" data-tooltip="Browse every article">Archive</a><a href="/feed.xml" data-tooltip="Subscribe to the RSS feed">RSS</a><a href="mailto:danmarshall909@gmail.com" data-tooltip="Send me an email">Contact</a></nav></div></div></header><main id="content"><div class="content-wrap site-shell"><div class="page-pane" id="page-pane"><nav class="toc" id="page-toc" aria-label="Table of contents"><div class="toc-socials"><a href="mailto:danmarshall909@gmail.com" aria-label="Email"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></a><a href="https://www.linkedin.com/in/developerdan/" aria-label="LinkedIn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6Z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg></a><a href="https://github.com/DanMarshall909" aria-label="GitHub"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.5 2-5-2-7-2"></path></svg></a><a href="/feed.xml" aria-label="RSS"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></div><p class="toc-title">On this page</p><section class="toc-group"><ul class="toc-list"><li class="toc-item"><a class="toc-link" href="#what-the-specification-pattern-is">What the Specification Pattern Is</a></li><li class="toc-item"><a class="toc-link" href="#why-it-matters">Why It Matters</a></li><li class="toc-item"><a class="toc-link" href="#the-thirty-second-version">The Thirty-Second Version</a></li><li class="toc-item"><a class="toc-link" href="#what-is-new-in-20">What Is New in 2.0</a></li><li class="toc-item"><a class="toc-link" href="#four-packages-one-version">Four Packages, One Version</a></li><li class="toc-item"><a class="toc-link" href="#global-query-filters-are-now-guarded">Global Query Filters Are Now Guarded</a></li><li class="toc-item toc-h3"><a class="toc-link" href="#what-the-guard-does-not-promise">What the Guard Does Not Promise</a></li><li class="toc-item"><a class="toc-link" href="#negations-name-what-matched">Negations Name What Matched</a></li><li class="toc-item"><a class="toc-link" href="#explanations-that-cross-a-process-boundary">Explanations That Cross a Process Boundary</a></li><li class="toc-item"><a class="toc-link" href="#an-in-memory-repository-for-tests">An In-Memory Repository for Tests</a></li><li class="toc-item"><a class="toc-link" href="#upgrading">Upgrading</a></li><li class="toc-item"><a class="toc-link" href="#try-it">Try It</a></li></ul></section></nav><script type="module">var e=document.getElementById(`page-toc`),t=document.getElementById(`page-pane`),n=document.getElementById(`drawer-body`),r=matchMedia(`(max-width: 900px)`),i=()=>document.getElementById(`drawer-close`)?.click();function a(){(r.matches?n:t).prepend(e),r.matches||i()}r.addEventListener(`change`,a),a();var o=Array.from(e.querySelectorAll(`.toc-link[href^="#"]`)),s=o.map(e=>document.getElementById(decodeURIComponent(e.hash.slice(1))));function c(){let t=0,n=parseFloat(getComputedStyle(e).top);s.forEach((e,r)=>{e&&e.getBoundingClientRect().top<=n+1&&(t=r)}),o.forEach((e,n)=>{e.classList.toggle(`toc-active`,n===t),n===t?e.setAttribute(`aria-current`,`location`):e.removeAttribute(`aria-current`)})}window.addEventListener(`scroll`,c,{passive:!0}),window.addEventListener(`resize`,c),c(),e.addEventListener(`click`,e=>{let t=e.target instanceof Element?e.target.closest(`.toc-link[href^="#"]`):null,n=t&&document.getElementById(decodeURIComponent(t.hash.slice(1)));n&&(e.preventDefault(),i(),n.scrollIntoView({behavior:matchMedia(`(prefers-reduced-motion: reduce)`).matches?`auto`:`smooth`,block:`start`}),n.setAttribute(`tabindex`,`-1`),n.focus({preventScroll:!0}),history.pushState(null,``,t.hash))});</script><div class="page-main" id="page-main"><article id="article-start" class="article" style="--hero-image-position: center; --hero-image-scale: 1;"><section class="content prose"><div class="title-with-image"><div class="article-title-actions"><h1>Fluent Specifications 2.0: Rules That Explain Themselves and Respect Your Query Filters</h1><a class="pdf-button article-pdf-button" href="#article-start" onclick="event.preventDefault(); window.print();" aria-label="Print or save this article as a PDF"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>Print / Save PDF</span></a></div><div class="article-meta"><p class="publish-date">31 December 2026</p><p class="reading-time">8 min read</p></div></div><p><a href="https://fluent-specifications.danmarshall.dev">Fluent Specifications</a> 2.0.0 is on NuGet. It is my C# implementation of the Specification Pattern: business rules get a name, compose into readable domain language, explain themselves when they fail and reach the database without leaking <code>IQueryable</code> into application code.</p>
+<p>This release moves the library to .NET 11, publishes the repository and EF Core packages for the first time, and tightens two areas where 1.x was weaker than I wanted: explanations that cross a process boundary, and global query filters.</p>
+<hr>
+<h2 id="what-the-specification-pattern-is">What the Specification Pattern Is</h2>
+<p>The Specification Pattern comes from Eric Evans and Martin Fowler, and it is one of the building blocks of Domain-Driven Design. The idea is small: take a business rule and make it an object.</p>
+<p>A specification answers one question about a candidate — does this order, customer or invoice satisfy the rule? Because the rule is a value rather than a line of code buried in a method, you can name it, pass it around, combine it with other rules using <code>and</code>, <code>or</code> and <code>not</code>, and ask it to do more than return a Boolean.</p>
+<hr>
+<h2 id="why-it-matters">Why It Matters</h2>
+<p>Most systems state the same rule in several places. Take “this order can ship”:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#6A737D">// In a service</span></span>
+<span class="line"><span style="color:#F97583">if</span><span style="color:#E1E4E8"> (order.Paid </span><span style="color:#F97583">&amp;&amp;</span><span style="color:#E1E4E8"> order.DeliveryAddress </span><span style="color:#F97583">!=</span><span style="color:#79B8FF"> null</span><span style="color:#F97583"> &amp;&amp;</span><span style="color:#F97583"> !</span><span style="color:#E1E4E8">order.Suspended) { </span><span style="color:#F97583">..</span><span style="color:#E1E4E8">. }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// In a query</span></span>
+<span class="line"><span style="color:#F97583">var</span><span style="color:#B392F0"> ready</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> db.Orders.</span><span style="color:#B392F0">Where</span><span style="color:#E1E4E8">(</span><span style="color:#B392F0">o</span><span style="color:#F97583"> =&gt;</span><span style="color:#E1E4E8"> o.Paid </span><span style="color:#F97583">&amp;&amp;</span><span style="color:#E1E4E8"> o.DeliveryAddress </span><span style="color:#F97583">!=</span><span style="color:#79B8FF"> null</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// In an API response</span></span>
+<span class="line"><span style="color:#E1E4E8">canShip </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> order.Paid </span><span style="color:#F97583">&amp;&amp;</span><span style="color:#F97583"> !</span><span style="color:#E1E4E8">order.Suspended</span></span></code></pre>
+<p>Three copies, and already they disagree. The query forgot suspension and the API forgot the address. Nobody decided that; the copies drifted, and nothing in the build noticed. This is how a customer ends up seeing a “Ship” button for an order the back end refuses.</p>
+<p>A specification fixes that by giving the rule one home:</p>
+<ul>
+<li><strong>One definition.</strong> The check in memory and the filter in the database come from the same rule, so they cannot disagree.</li>
+<li><strong>A name the business recognises.</strong> <code>CanShip</code> reads the way a product owner says it. The conditions behind it can change without touching a single call site.</li>
+<li><strong>Composition.</strong> Small rules build larger ones, so a new policy is usually a new combination rather than new logic.</li>
+<li><strong>Explanations.</strong> A rule that is an object can say <em>which</em> part failed, not only that something did.</li>
+<li><strong>Testability.</strong> A rule can be tested on its own, without a database or a controller around it.</li>
+</ul>
+<p>The pattern has a reputation for ceremony — a class per rule, expression plumbing and repositories that hand back <code>IQueryable</code> and let the query logic leak out anyway. Fluent Specifications is my attempt to keep the benefits and remove that cost.</p>
+<hr>
+<h2 id="the-thirty-second-version">The Thirty-Second Version</h2>
+<p>In Fluent Specifications, a rule is a named value in a catalog:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#E1E4E8">[</span><span style="color:#B392F0">Expose</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> static</span><span style="color:#E1E4E8"> Spec</span><span style="color:#F97583">&lt;</span><span style="color:#E1E4E8">Order</span><span style="color:#F97583">&gt;</span><span style="color:#B392F0"> CanShip</span><span style="color:#F97583"> =&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">    Paid</span></span>
+<span class="line"><span style="color:#E1E4E8">        .</span><span style="color:#B392F0">And</span><span style="color:#E1E4E8">(HasDeliveryAddress)</span></span>
+<span class="line"><span style="color:#E1E4E8">        .</span><span style="color:#B392F0">AndNot</span><span style="color:#E1E4E8">(Suspended)</span></span>
+<span class="line"><span style="color:#E1E4E8">        .</span><span style="color:#B392F0">Named</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#9ECBFF">            "order.can-ship"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">            "Can ship"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">            "The order is not ready to ship."</span><span style="color:#E1E4E8">);</span></span></code></pre>
+<p>A source generator turns the catalog into fluent connectors, so rules compose without lambdas or operator overloads:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> static</span><span style="color:#B392F0"> Spec</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">Order</span><span style="color:#E1E4E8">&gt; </span><span style="color:#B392F0">ReadyToShip</span><span style="color:#E1E4E8">() </span><span style="color:#F97583">=&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">    CanShip.And.HighPriority.AndNot.Suspended;</span></span></code></pre>
+<p>The same generator can describe a filtered, sorted, paged search from the entity itself:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#F97583">var</span><span style="color:#B392F0"> request</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> Order.Search</span></span>
+<span class="line"><span style="color:#E1E4E8">    .Matching.CanShip.And.HighPriority</span></span>
+<span class="line"><span style="color:#E1E4E8">    .Sorted.By.CreatedAt.Desc</span></span>
+<span class="line"><span style="color:#E1E4E8">    .Then.By.Id.Asc</span></span>
+<span class="line"><span style="color:#E1E4E8">    .</span><span style="color:#B392F0">Page</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">2</span><span style="color:#E1E4E8">).</span><span style="color:#B392F0">OfSize</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">50</span><span style="color:#E1E4E8">);</span></span></code></pre>
+<p><code>Order</code> is the entity, not a <code>DbSet</code>. The search is a provider-neutral description, and a repository materialises it. One rule tree serves in-memory evaluation, diagnostics and SQL translation.</p>
+<hr>
+<h2 id="what-is-new-in-20">What Is New in 2.0</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform</td>
+<td>.NET 11, C# 15 and EF Core 11 only</td>
+</tr>
+<tr>
+<td>Packages</td>
+<td>Repositories, Expressions and EntityFrameworkCore published for the first time</td>
+</tr>
+<tr>
+<td>EF Core</td>
+<td>A query filter guard that refuses rules which bypass global filters</td>
+</tr>
+<tr>
+<td>Diagnostics</td>
+<td>Failed negations name the rule that matched</td>
+</tr>
+<tr>
+<td>Diagnostics</td>
+<td><code>CheckResult</code> round-trips through <code>System.Text.Json</code></td>
+</tr>
+<tr>
+<td>Testing</td>
+<td><code>InMemoryReadRepository&lt;T&gt;</code> ships in the repository package</td>
+</tr>
+</tbody>
+</table>
+<p>The starter package, rule definitions, composition syntax, searches and the <code>IReadRepository&lt;T&gt;</code> contract are unchanged.</p>
+<hr>
+<h2 id="four-packages-one-version">Four Packages, One Version</h2>
+<p>In 1.x only the starter package was on NuGet. The repository contract and the EF Core adapter existed, but you had to build them from source. They are now published, all at 2.0.0:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">dotnet</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> package</span><span style="color:#9ECBFF"> DanMarshall.FluentSpecifications</span></span>
+<span class="line"><span style="color:#B392F0">dotnet</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> package</span><span style="color:#9ECBFF"> DanMarshall.FluentSpecifications.Repositories</span><span style="color:#79B8FF"> --version</span><span style="color:#79B8FF"> 2.0.0</span></span>
+<span class="line"><span style="color:#B392F0">dotnet</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> package</span><span style="color:#9ECBFF"> DanMarshall.FluentSpecifications.EntityFrameworkCore</span><span style="color:#79B8FF"> --version</span><span style="color:#79B8FF"> 2.0.0</span></span></code></pre>
+<ul>
+<li><strong><code>DanMarshall.FluentSpecifications</code></strong> — the rule tree, evaluation, diagnostics and the source generator. It still has zero third-party package dependencies.</li>
+<li><strong><code>.Repositories</code></strong> — the read-only <code>IReadRepository&lt;T&gt;</code> contract, plus an in-memory implementation.</li>
+<li><strong><code>.Expressions</code></strong> — parameter-rebound expression plans, for anyone writing their own provider.</li>
+<li><strong><code>.EntityFrameworkCore</code></strong> — translation preflight, the query filter guard and <code>EntityFrameworkRepository&lt;T&gt;</code>.</li>
+</ul>
+<p>The EF package brings the other three in as ordinary dependencies. Application code can depend on the interface alone:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> interface</span><span style="color:#B392F0"> IOrderRepository</span><span style="color:#E1E4E8"> : </span><span style="color:#B392F0">IReadRepository</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">Order</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>The EF implementation checks translation before it runs anything. An unsupported filter or sort produces a structured error before a <code>SELECT</code>, never silent client-side filtering.</p>
+<hr>
+<h2 id="global-query-filters-are-now-guarded">Global Query Filters Are Now Guarded</h2>
+<p>This is the change I care most about.</p>
+<p>Global query filters are where tenant isolation and soft delete usually live. EF Core has a sharp edge here: one <code>IgnoreQueryFilters</code> call anywhere in a query removes the filters from the whole query. A rule can bring one in without showing it — through a helper method that returns a query, for example.</p>
+<p>2.0 adds a guard that checks the query EF Core is about to compile, after EF Core has evaluated captured values and inlined captured queries. If the call is there, whatever route it took, the query is refused before its command runs. Registering it is one line:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#E1E4E8">services.</span><span style="color:#B392F0">AddDbContext</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">TenantDbContext</span><span style="color:#E1E4E8">&gt;(</span><span style="color:#B392F0">options</span><span style="color:#F97583"> =&gt;</span><span style="color:#E1E4E8"> options</span></span>
+<span class="line"><span style="color:#E1E4E8">    .</span><span style="color:#B392F0">UseSqlite</span><span style="color:#E1E4E8">(connectionString)</span></span>
+<span class="line"><span style="color:#E1E4E8">    .</span><span style="color:#B392F0">UseSpecificationQueryFilterGuard</span><span style="color:#E1E4E8">());</span></span></code></pre>
+<p>If your model has query filters and the guard is missing, the repository refuses every rule with <code>ef-core-query-filter-guard-missing</code>. That is deliberate. A safety check that is easy to forget is not much of a safety check, so the secure path is the only path unless you opt out explicitly.</p>
+<p>A refused rule is reported by its ID and its position in the tree:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#F97583">var</span><span style="color:#B392F0"> exception</span><span style="color:#F97583"> =</span><span style="color:#F97583"> await</span><span style="color:#E1E4E8"> Assert.</span><span style="color:#B392F0">ThrowsAsync</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">SpecificationTranslationException</span><span style="color:#E1E4E8">&gt;(() </span><span style="color:#F97583">=&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">    repository.</span><span style="color:#B392F0">ListAsync</span><span style="color:#E1E4E8">(harmless.</span><span style="color:#B392F0">And</span><span style="color:#E1E4E8">(bypass)));</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">var</span><span style="color:#B392F0"> error</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> Assert.</span><span style="color:#B392F0">Single</span><span style="color:#E1E4E8">(exception.Errors);</span></span>
+<span class="line"><span style="color:#E1E4E8">Assert.</span><span style="color:#B392F0">Equal</span><span style="color:#E1E4E8">(EntityFrameworkTranslationErrorCodes.QueryFilterBypass, error.Code);</span></span>
+<span class="line"><span style="color:#E1E4E8">Assert.</span><span style="color:#B392F0">Equal</span><span style="color:#E1E4E8">(BypassRuleId, error.RuleId);</span></span>
+<span class="line"><span style="color:#E1E4E8">Assert.</span><span style="color:#B392F0">Equal</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"$.right"</span><span style="color:#E1E4E8">, error.NodePath);</span></span>
+<span class="line"><span style="color:#E1E4E8">Assert.</span><span style="color:#B392F0">Empty</span><span style="color:#E1E4E8">(database.Commands.Executed);</span></span></code></pre>
+<h3 id="what-the-guard-does-not-promise">What the Guard Does Not Promise</h3>
+<p>The guarantee is narrow: <code>IgnoreQueryFilters</code> in a rule or sort cannot remove a global filter from the query the repository runs. It is not a sandbox.</p>
+<p>Code that a rule calls can still run its own commands while EF Core prepares the query. Raw SQL inside a subquery can still read hidden rows. A subquery that does not reference the row runs as its own command, which the guard does not check. The <a href="https://fluent-specifications.danmarshall.dev/docs/ef-core/#what-the-guard-does-not-cover">EF Core guide</a> lists every gap I know about.</p>
+<p>The short version: do not build rules from untrusted input. The guard protects you from an honest mistake in a helper, not from hostile code in your own process.</p>
+<hr>
+<h2 id="negations-name-what-matched">Negations Name What Matched</h2>
+<p>In 1.x, a failed <code>AndNot</code> said only that some rule was expected not to match. That is not much use when you need to tell a user <em>why</em> their order was refused.</p>
+<p>In 2.0, the failure names the rule:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#F97583">var</span><span style="color:#B392F0"> rule</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> Paid.</span><span style="color:#B392F0">AndNot</span><span style="color:#E1E4E8">(Archived);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">var</span><span style="color:#B392F0"> result</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> rule.</span><span style="color:#B392F0">Check</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">new</span><span style="color:#B392F0"> Order</span><span style="color:#E1E4E8">(</span><span style="color:#B392F0">Paid</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8">, </span><span style="color:#B392F0">Archived</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8">));</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">var</span><span style="color:#B392F0"> negation</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> Assert.</span><span style="color:#B392F0">Single</span><span style="color:#E1E4E8">(result.Failures);</span></span>
+<span class="line"><span style="color:#E1E4E8">Assert.</span><span style="color:#B392F0">Equal</span><span style="color:#E1E4E8">(Spec.NegationRuleId, negation.RuleId);</span></span>
+<span class="line"><span style="color:#F97583">var</span><span style="color:#B392F0"> negated</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> Assert.</span><span style="color:#B392F0">Single</span><span style="color:#E1E4E8">(negation.Causes);</span></span>
+<span class="line"><span style="color:#E1E4E8">Assert.</span><span style="color:#B392F0">Equal</span><span style="color:#E1E4E8">(RuleFailureKind.Matched, negated.Kind);</span></span>
+<span class="line"><span style="color:#E1E4E8">Assert.</span><span style="color:#B392F0">Equal</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"order.archived"</span><span style="color:#E1E4E8">, negated.RuleId);</span></span>
+<span class="line"><span style="color:#E1E4E8">Assert.</span><span style="color:#B392F0">Equal</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"Archived matched."</span><span style="color:#E1E4E8">, negated.Message);</span></span></code></pre>
+<p>A <code>Matched</code> cause carries the rule’s ID, name, path and context, but not its failure message — that message describes the opposite outcome.</p>
+<p>Chains of alternatives are also flatter. <code>a.Or.b.Or.c</code> now reports one group with three causes rather than nested pairs, which is how anyone reading the rule would describe it.</p>
+<hr>
+<h2 id="explanations-that-cross-a-process-boundary">Explanations That Cross a Process Boundary</h2>
+<p>A structured explanation is most useful when it can leave the process that produced it: an API returning the reasons to a front end, or a worker recording why it skipped a job. In 2.0, <code>CheckResult</code> round-trips through <code>System.Text.Json</code> with default options:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#F97583">var</span><span style="color:#B392F0"> rule</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> Paid.</span><span style="color:#B392F0">Or</span><span style="color:#E1E4E8">(Broken).</span><span style="color:#B392F0">Named</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"order.settled"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Settled"</span><span style="color:#E1E4E8">).</span><span style="color:#B392F0">AndNot</span><span style="color:#E1E4E8">(Archived);</span></span>
+<span class="line"><span style="color:#F97583">var</span><span style="color:#B392F0"> result</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> rule.</span><span style="color:#B392F0">Check</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">new</span><span style="color:#B392F0"> Order</span><span style="color:#E1E4E8">(</span><span style="color:#B392F0">Archived</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8">));</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">var</span><span style="color:#B392F0"> json</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> JsonSerializer.</span><span style="color:#B392F0">Serialize</span><span style="color:#E1E4E8">(result);</span></span>
+<span class="line"><span style="color:#F97583">var</span><span style="color:#B392F0"> restored</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> JsonSerializer.</span><span style="color:#B392F0">Deserialize</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">CheckResult</span><span style="color:#E1E4E8">&gt;(json)</span><span style="color:#F97583">!</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">Assert.</span><span style="color:#B392F0">Equal</span><span style="color:#E1E4E8">(json, JsonSerializer.</span><span style="color:#B392F0">Serialize</span><span style="color:#E1E4E8">(restored));</span></span></code></pre>
+<p>A few decisions fell out of making that work properly:</p>
+<ul>
+<li>Enums serialise as names, such as <code>"Failed"</code> and <code>"Negation"</code>, so the JSON is readable and stable.</li>
+<li>An evaluation error carries <code>ExceptionType</code> and <code>ExceptionMessage</code> as text. The <code>Exception</code> object stays in the process that ran the check and is <code>null</code> after deserialisation.</li>
+<li>Malformed JSON is rejected. A missing member, an undefined enum value or an outcome that contradicts its contents throws rather than producing a result that lies.</li>
+</ul>
+<p>One caution: <code>ExceptionMessage</code> can contain candidate values. Treat serialised results that contain errors as sensitive, or replace the message before sending them anywhere.</p>
+<hr>
+<h2 id="an-in-memory-repository-for-tests">An In-Memory Repository for Tests</h2>
+<p>The repository package ships <code>InMemoryReadRepository&lt;T&gt;</code>, which implements the whole contract over objects you already have:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="csharp"><code><span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> static</span><span style="color:#B392F0"> IReadRepository</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">Order</span><span style="color:#E1E4E8">&gt; </span><span style="color:#B392F0">InMemoryOrders</span><span style="color:#E1E4E8">(</span><span style="color:#B392F0">IEnumerable</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">Order</span><span style="color:#E1E4E8">&gt; </span><span style="color:#B392F0">orders</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">=&gt;</span></span>
+<span class="line"><span style="color:#F97583">    new</span><span style="color:#B392F0"> InMemoryReadRepository</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">Order</span><span style="color:#E1E4E8">&gt;(orders);</span></span></code></pre>
+<p>It is for fast tests and small data sets. It is not a database: it applies no query filters, compares with CLR semantics and sorts text with the invariant culture rather than a collation. A rule that passes in memory is not proof that it translates, so keep a provider-backed test for anything that matters.</p>
+<hr>
+<h2 id="upgrading">Upgrading</h2>
+<p>2.0.0 targets <code>net11.0</code> only. If you are on .NET 10, stay on 1.1.0 of the starter package — it is the last release for that runtime.</p>
+<p>For most 1.x users the upgrade is small:</p>
+<ol>
+<li>Move the project to .NET 11.</li>
+<li>If you use EF Core with global query filters, add <code>UseSpecificationQueryFilterGuard()</code>.</li>
+<li>Handle the new <code>RuleFailureKind.Matched</code> in any exhaustive switch.</li>
+<li>Update anything that expects a failed negation to have no causes, or that reads the serialised enums as numbers.</li>
+</ol>
+<p>The <a href="https://fluent-specifications.danmarshall.dev/docs/migrating/">migration guide</a> has the complete table of breaking changes.</p>
+<hr>
+<h2 id="try-it">Try It</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">dotnet</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> package</span><span style="color:#9ECBFF"> DanMarshall.FluentSpecifications</span></span></code></pre>
+<p>The <a href="https://fluent-specifications.danmarshall.dev">documentation</a> starts with a small example and works up to the EF Core guide. Every C# sample in it is extracted from compiled source in the repository, so the docs cannot drift quietly from the code. The source is on <a href="https://github.com/DanMarshall909/fluent-specifications">GitHub</a>, and issues are welcome.</p>
+<script>
+  (async function () {
+    const diagrams = document.querySelectorAll(
+      'article.article pre[data-language="mermaid"] > code',
+    );
+    if (!diagrams.length) return;
+
+    const { default: mermaid } = await import(
+      'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'
+    );
+
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      themeVariables: {
+        background: 'transparent',
+        primaryColor: 'transparent',
+        primaryBorderColor: '#b8b2ac',
+        primaryTextColor: '#e8e6e3',
+        secondaryColor: 'transparent',
+        secondaryBorderColor: '#b8b2ac',
+        secondaryTextColor: '#e8e6e3',
+        tertiaryColor: 'transparent',
+        tertiaryBorderColor: '#b8b2ac',
+        tertiaryTextColor: '#e8e6e3',
+        clusterBkg: 'transparent',
+        clusterBorder: '#b8b2ac',
+        lineColor: '#b8b2ac',
+        edgeLabelBackground: 'transparent',
+        fontFamily: 'inherit',
+      },
+      flowchart: { useMaxWidth: true, htmlLabels: true },
+    });
+
+    const containers = [];
+    diagrams.forEach(function (code) {
+      const container = document.createElement('div');
+      container.className = 'mermaid-diagram';
+      container.textContent = code.textContent || '';
+      code.parentElement.replaceWith(container);
+      containers.push(container);
+    });
+
+    await mermaid.run({ nodes: containers });
+  })();
+</script></section></article><script>
+    (function () {
+      if (window.location.hash) return;
+      if (!window.matchMedia('(max-width: 768px)').matches) return;
+
+      var navigationEntry = performance.getEntriesByType('navigation')[0];
+      if (navigationEntry && navigationEntry.type === 'back_forward') return;
+
+      function scrollToArticleStart() {
+        var articleStart = document.getElementById('article-start');
+        if (!articleStart) return;
+        articleStart.scrollIntoView({ block: 'start', inline: 'nearest' });
+      }
+
+      requestAnimationFrame(function () {
+        requestAnimationFrame(scrollToArticleStart);
+      });
+
+      window.addEventListener('load', scrollToArticleStart, { once: true });
+    })();
+  </script></div></div></div></main><footer class="site-footer"><div class="content-wrap site-shell"><section class="copy"><p>&copy; 2026 Dan Marshall</p></section></div></footer><script>
+      // Drawer
+      function openDrawer() {
+        document.getElementById("drawer").classList.add("drawer-open");
+        document.getElementById("drawer").removeAttribute("inert");
+        document
+          .getElementById("drawer-overlay")
+          .classList.add("drawer-overlay-visible");
+        var hamburger = document.getElementById("hamburger");
+        hamburger.classList.remove("hamburger-idle");
+        hamburger.setAttribute("aria-expanded", "true");
+      }
+
+      function closeDrawer() {
+        document.getElementById("drawer").classList.remove("drawer-open");
+        document.getElementById("drawer").setAttribute("inert", "");
+        document
+          .getElementById("drawer-overlay")
+          .classList.remove("drawer-overlay-visible");
+        var hamburger = document.getElementById("hamburger");
+        hamburger.setAttribute("aria-expanded", "false");
+        window.dispatchEvent(new Event("hamburger-active"));
+      }
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeDrawer();
+      });
+
+      (function () {
+        var hamburger = document.getElementById("hamburger");
+        if (!hamburger) return;
+
+        var idleTimer;
+        var idleDelay = 1800;
+
+        function isDrawerOpen() {
+          return hamburger.getAttribute("aria-expanded") === "true";
+        }
+
+        function showHamburger() {
+          hamburger.classList.remove("hamburger-idle");
+          window.clearTimeout(idleTimer);
+          if (isDrawerOpen()) return;
+          idleTimer = window.setTimeout(function () {
+            if (!isDrawerOpen()) hamburger.classList.add("hamburger-idle");
+          }, idleDelay);
+        }
+
+        ["scroll", "resize", "pointermove", "touchstart", "keydown", "hamburger-active"].forEach(
+          function (eventName) {
+            window.addEventListener(eventName, showHamburger, { passive: true });
+          },
+        );
+
+        hamburger.addEventListener("focus", showHamburger);
+        hamburger.addEventListener("mouseenter", showHamburger);
+        showHamburger();
+      })();
+
+      // Disclose long article code blocks and expand them for printing.
+      (function () {
+        if (!document.body.classList.contains("article-detail")) return;
+
+        var content = document.querySelector("section.content");
+        if (!content) return;
+
+        var longCodeBlocks = [];
+        var longCodeThreshold = 50;
+
+        function getCodeLineCount(pre) {
+          var shikiLines = pre.querySelectorAll(".line");
+          if (shikiLines.length) return shikiLines.length;
+
+          var text = pre.textContent || "";
+          var lines = text.split(/\r\n|\r|\n/);
+          if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
+          return lines.length;
+        }
+
+        function setCodeToggleLabel(summary, details) {
+          var lines = details.getAttribute("data-code-lines");
+          summary.textContent =
+            (details.open ? "Hide code" : "Show code") +
+            " (" +
+            lines +
+            " lines)";
+        }
+
+        content.querySelectorAll("pre").forEach(function (pre) {
+          if (pre.closest(".code-disclosure")) return;
+
+          var lineCount = getCodeLineCount(pre);
+          if (lineCount <= longCodeThreshold) return;
+
+          var details = document.createElement("details");
+          details.className = "code-disclosure";
+          details.setAttribute("data-code-lines", String(lineCount));
+
+          var summary = document.createElement("summary");
+          summary.className = "code-disclosure-summary";
+          details.appendChild(summary);
+
+          pre.parentNode.insertBefore(details, pre);
+          details.appendChild(pre);
+          setCodeToggleLabel(summary, details);
+
+          details.addEventListener("toggle", function () {
+            setCodeToggleLabel(summary, details);
+          });
+
+          longCodeBlocks.push(details);
+        });
+
+        if (longCodeBlocks.length) {
+          var printOpenedBlocks = [];
+          window.addEventListener("beforeprint", function () {
+            printOpenedBlocks = longCodeBlocks.filter(function (details) {
+              return !details.open;
+            });
+            printOpenedBlocks.forEach(function (details) {
+              details.open = true;
+            });
+          });
+          window.addEventListener("afterprint", function () {
+            printOpenedBlocks.forEach(function (details) {
+              details.open = false;
+            });
+            printOpenedBlocks = [];
+          });
+        }
+
+      })();
+    </script><script>
+      (function () {
+        const header = document.querySelector(".header[data-home-link]");
+        if (!(header instanceof HTMLElement)) return;
+
+        header.addEventListener("click", function (event) {
+          if (!(event.target instanceof Element)) return;
+          if (
+            event.target.closest(
+              'a, button, input, select, textarea, summary, [role="button"]',
+            )
+          )
+            return;
+
+          const href = header.dataset.homeLink || "/";
+          if (window.location.pathname === href) return;
+          window.location.href = href;
+        });
+      })();
+    </script><script>
+      (function () {
+        const preferenceCookie = "code-wrap";
+
+        function createToggleButton(className, label, icon) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `code-toggle ${className}`;
+          button.setAttribute("aria-label", label);
+          button.innerHTML = icon;
+          return button;
+        }
+
+        function createWrapToggle(pre, onToggle) {
+          const iconMarkup = `
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false" role="img">
+              <path d="M5 7h14" />
+              <path d="M5 12h11c1 0 3 .5 3 2.5S17.333 17 16.5 17H12" />
+              <path d="M5 17h4" />
+              <path d="M15 17l2-2" />
+              <path d="M15 17l2 2" />
+            </svg>
+          `;
+          const button = createToggleButton(
+            "code-wrap-toggle",
+            "Toggle code wrapping",
+            iconMarkup,
+          );
+          button.addEventListener("click", onToggle);
+          pre.appendChild(button);
+        }
+
+        function readWrapPreference() {
+          const prefix = preferenceCookie + "=";
+          const setting = document.cookie
+            .split("; ")
+            .find(function (cookie) {
+              return cookie.startsWith(prefix);
+            });
+
+          return setting ? setting.slice(prefix.length) !== "off" : true;
+        }
+
+        function saveWrapPreference(isWrapped) {
+          document.cookie =
+            preferenceCookie +
+            "=" +
+            (isWrapped ? "on" : "off") +
+            "; Max-Age=31536000; Path=/; SameSite=Lax";
+        }
+
+        function applyWrapPreference(codeBlocks, isWrapped) {
+          codeBlocks.forEach(function (pre) {
+            pre.classList.toggle("wrap-enabled", isWrapped);
+            const button = pre.querySelector(".code-wrap-toggle");
+            if (button) {
+              button.setAttribute(
+                "aria-label",
+                isWrapped ? "Disable code wrapping" : "Enable code wrapping",
+              );
+            }
+          });
+        }
+
+        function initCodeWrapToggles() {
+          const codeBlocks = Array.from(
+            document.querySelectorAll("article.article pre"),
+          );
+          let isWrapped = readWrapPreference();
+
+          codeBlocks.forEach(function (pre) {
+            createWrapToggle(pre, function () {
+              isWrapped = !isWrapped;
+              saveWrapPreference(isWrapped);
+              applyWrapPreference(codeBlocks, isWrapped);
+            });
+          });
+
+          applyWrapPreference(codeBlocks, isWrapped);
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", initCodeWrapToggles);
+        } else {
+          initCodeWrapToggles();
+        }
+      })();
+    </script></body></html>
