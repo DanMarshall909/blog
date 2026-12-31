@@ -3,12 +3,12 @@ title: "Fluent Specifications 3.0: Rules That Read Well, Explain Themselves and 
 author: Dan Marshall
 date: "2026-12-31"
 tags: ["C#", "dotnet", "specification-pattern", "ef-core", "source-generators", "open-source"]
-description: "Fluent Specifications 3.0 for .NET 11: And.Not syntax, inferred rule names, generated rule IDs, EF Core and repository packages and a query filter guard."
+description: "Fluent Specifications 3 for .NET 10 and 11: And.Not syntax, inferred rule names, generated rule IDs, EF Core and repository packages and a query filter guard."
 ---
 
-[Fluent Specifications](https://fluent-specifications.danmarshall.dev) 3.0.0 is on NuGet, for all four packages. It is my C# implementation of the Specification Pattern: a business rule gets a name, composes into readable domain language, explains itself when it fails and reaches the database without leaking `IQueryable` into application code.
+[Fluent Specifications](https://fluent-specifications.danmarshall.dev) 3 is on NuGet, for all four packages, and from 3.1.0 it runs on both .NET 10 and .NET 11. It is my C# implementation of the Specification Pattern: a business rule gets a name, composes into readable domain language, explains itself when it fails and reaches the database without leaking `IQueryable` into application code.
 
-Two major versions arrived close together, so this article covers both. 2.0 was about what a rule can do: it moved the library to .NET 11, published the repository and EF Core packages, guarded global query filters and made explanations serialisable. 3.0 is about how a rule reads: it changes the words you write, not the results you get, and fixes two things that were slower or more fragile than they should have been.
+Two major versions arrived close together, so this article covers both. 2.0 was about what a rule can do: it moved the library to .NET 11, published the repository and EF Core packages, guarded global query filters and made explanations serialisable. 3.0 is about how a rule reads: it changes the words you write, not the results you get, and fixes two things that were slower or more fragile than they should have been. 3.1 followed the same day and brings .NET 10 back.
 
 ---
 
@@ -102,6 +102,16 @@ var request = Order.Search
 
 ## What Is New
 
+### In 3.1
+
+| Area | Change |
+| --- | --- |
+| Platform | Every package ships a .NET 10 build alongside the .NET 11 one |
+| EF Core | EF Core 10 on .NET 10, EF Core 11 on .NET 11 |
+| Language | Needs C# 14 or later, rather than C# 15 |
+
+The public API is the same on both runtimes, and the same as in 3.0.
+
 ### In 3.0
 
 | Area | Change |
@@ -120,7 +130,7 @@ Rule IDs, failure shapes, node paths, translation error codes and serialised res
 
 | Area | Change |
 | --- | --- |
-| Platform | .NET 11, C# 15 and EF Core 11 only |
+| Platform | .NET 11, C# 15 and EF Core 11 only, until 3.1 |
 | Packages | Repositories, Expressions and EntityFrameworkCore published for the first time |
 | EF Core | A query filter guard that refuses rules which bypass global filters |
 | Diagnostics | Failed negations name the rule that matched |
@@ -251,9 +261,9 @@ Two honest limits remain. Rendering a rule with `ToString()` and walking it with
 In 1.x only the starter package was on NuGet. The repository contract and the EF Core adapter existed, but you had to build them from source. Since 2.0 all four are published, at one version:
 
 ```bash
-dotnet add package DanMarshall.FluentSpecifications --version 3.0.0
-dotnet add package DanMarshall.FluentSpecifications.Repositories --version 3.0.0
-dotnet add package DanMarshall.FluentSpecifications.EntityFrameworkCore --version 3.0.0
+dotnet add package DanMarshall.FluentSpecifications --version 3.1.0
+dotnet add package DanMarshall.FluentSpecifications.Repositories --version 3.1.0
+dotnet add package DanMarshall.FluentSpecifications.EntityFrameworkCore --version 3.1.0
 ```
 
 - **`DanMarshall.FluentSpecifications`** — the rule tree, evaluation, diagnostics and the source generator. It still has zero third-party package dependencies.
@@ -378,7 +388,7 @@ It is for fast tests and small data sets. It is not a database: it applies no qu
 
 ### From 2.x
 
-3.0.0 has the same requirements as 2.0.0: .NET 11, C# 15 and, for the EF Core package, EF Core 11. Upgrade every package you reference together.
+Go straight to 3.1.0. A project already on .NET 11 needs nothing new: the EF Core package still uses EF Core 11 there. Upgrade every package you reference together.
 
 For most projects the upgrade is three replacements:
 
@@ -396,11 +406,11 @@ Deleting the names from your definitions is optional. Definitions that pass a na
 
 ### From 1.x
 
-2.0.0 and later target `net11.0` only. If you are on .NET 10, stay on 1.1.0 of the starter package — it is the last release for that runtime.
+If you are on .NET 10, move from 1.1.0 to 3.1.0 or later. Versions 2.0.0 to 3.0.1 target `net11.0` only, so skip them. The EF Core package needs EF Core 10 on .NET 10 and EF Core 11 on .NET 11.
 
 For most 1.x users the rest is small:
 
-1. Move the project to .NET 11.
+1. Check that the project builds with C# 14 or later, the default on .NET 10 and .NET 11.
 2. If you use EF Core with global query filters, add `UseSpecificationQueryFilterGuard()`.
 3. Handle the new `RuleFailureKind.Matched` in any exhaustive switch.
 4. Update anything that expects a failed negation to have no causes, or that reads the serialised enums as numbers.
